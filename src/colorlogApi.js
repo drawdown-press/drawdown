@@ -29,6 +29,12 @@ export const listEntries = (params = {}) => req(`/api/entries${qs(params)}`);
 export const saveEntry = (entry) =>
   req("/api/entries", { method: "POST", body: JSON.stringify(entry) });
 
+export const updateEntry = (id, entry) =>
+  req(`/api/entries/${id}`, { method: "PUT", body: JSON.stringify(entry) });
+
+export const deleteEntry = (id) =>
+  req(`/api/entries/${id}`, { method: "DELETE" });
+
 export const recall = (params = {}) => req(`/api/recall${qs(params)}`);
 
 export const EXPORT_URL = "/api/export";
