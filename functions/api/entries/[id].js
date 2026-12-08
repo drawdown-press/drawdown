@@ -6,7 +6,7 @@
 const FIELDS = [
   "job_name", "job_number", "client", "material", "ink_set",
   "target_mode", "target_pantone", "target_cmyk", "target_lab",
-  "correction", "achieved_de", "operator", "press", "note", "measurement_condition"
+  "correction", "achieved_de", "operator", "press", "printer", "note", "measurement_condition"
 ];
 
 export async function onRequestPut(context) {

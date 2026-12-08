@@ -13,12 +13,11 @@ function when(iso) {
   return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-// Fields the edit form can change. Color-derived fields (target_lab, target_cmyk,
-// target_mode) are left untouched so recall math stays consistent; the PUT only
-// updates fields that are sent.
+// Fields the edit form can change. Note lives here only (kept out of the table row).
+// Color-derived fields (target_lab/cmyk/mode) are left untouched so recall stays consistent.
 const EDIT_FIELDS = [
   ["client", "Client"], ["material", "Material (required)"], ["operator", "Operator"],
-  ["press", "Press"], ["job_name", "Job name"], ["job_number", "Job number"],
+  ["press", "Press"], ["printer", "Printer"], ["job_name", "Job name"],
   ["ink_set", "Ink set"], ["target_pantone", "Target label"],
   ["achieved_de", "Achieved ΔE"], ["correction", "Correction"], ["note", "Note"],
 ];
@@ -32,10 +31,10 @@ export default function ColorLog() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [editing, setEditing] = useState(null);   // entry being edited
-  const [ef, setEf] = useState({});               // edit form values
+  const [editing, setEditing] = useState(null);
+  const [ef, setEf] = useState({});
   const [editErr, setEditErr] = useState("");
-  const [confirmId, setConfirmId] = useState(null); // row pending delete
+  const [confirmId, setConfirmId] = useState(null);
 
   const [rc, setRc] = useState({ client: "", material: "", L: "", a: "", b: "" });
   const [recalled, setRecalled] = useState(null);
@@ -156,14 +155,14 @@ export default function ColorLog() {
           <thead>
             <tr>
               <th>Date</th><th>Job</th><th>Client</th><th>Material</th><th>Target</th>
-              <th>Correction</th><th>ΔE</th><th>Op</th><th>Press</th><th>Cond</th><th>Note</th><th></th>
+              <th>Correction</th><th>ΔE</th><th>Op</th><th>Press</th><th>Printer</th><th></th>
             </tr>
           </thead>
           <tbody>
             {entries.map((r) => (
               <tr key={r.id}>
                 <td>{when(r.created)}</td>
-                <td>{[r.job_name, r.job_number].filter(Boolean).join(" · ")}</td>
+                <td>{r.job_name}</td>
                 <td>{r.client}</td>
                 <td>{r.material}</td>
                 <td>{targetText(r)}</td>
@@ -171,8 +170,7 @@ export default function ColorLog() {
                 <td className="mono">{r.achieved_de != null ? Number(r.achieved_de).toFixed(1) : ""}</td>
                 <td>{r.operator}</td>
                 <td>{r.press}</td>
-                <td>{r.measurement_condition}</td>
-                <td>{r.note}</td>
+                <td>{r.printer}</td>
                 <td className="clactions">
                   {confirmId === r.id ? (
                     <span className="clconfirm">
@@ -189,7 +187,7 @@ export default function ColorLog() {
               </tr>
             ))}
             {!entries.length && !loading && (
-              <tr><td colSpan={12} style={{ color: "#777", padding: "14px 8px" }}>No entries yet.</td></tr>
+              <tr><td colSpan={11} style={{ color: "#777", padding: "14px 8px" }}>No entries yet.</td></tr>
             )}
           </tbody>
         </table>

@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { saveEntry } from "./colorlogApi.js";
 
+const ls = (k, d = "") => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+
 // Save-to-log trigger button + centered popup form for the correction screen.
-// The button stays in flow (so it lines up next to Copy for the job ticket);
-// the form is a fixed overlay, so it never pushes the page down.
 export default function SaveToLog({ reading }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null); // ok | auth | err | nomat
   const [f, setF] = useState(() => ({
-    operator: (typeof localStorage !== "undefined" && localStorage.getItem("cl_operator")) || "",
+    operator: ls("cl_operator"),
     client: "",
     job_name: "",
-    job_number: "",
     material: reading.material_suggest || "",
     ink_set: "",
     press: reading.press_suggest || "",
-    measurement_condition: "",
+    printer: ls("cl_printer"),
     target_pantone: "",
     achieved_de: reading.achieved_de || "",
     note: "",
@@ -38,7 +37,7 @@ export default function SaveToLog({ reading }) {
     const res = await saveEntry(entry);
     setSaving(false);
     if (res.ok) {
-      try { localStorage.setItem("cl_operator", f.operator || ""); } catch { /* ignore */ }
+      try { localStorage.setItem("cl_operator", f.operator || ""); localStorage.setItem("cl_printer", f.printer || ""); } catch { /* ignore */ }
       setStatus("ok");
       setTimeout(() => { setOpen(false); setStatus(null); }, 1000);
     } else if (res.status === 401) {
@@ -80,17 +79,11 @@ export default function SaveToLog({ reading }) {
               <div><label>Operator (initials)</label><input className="cl-in" value={f.operator} onChange={set("operator")} /></div>
               <div><label>Press</label><input className="cl-in" value={f.press} onChange={set("press")} /></div>
               <div className="full"><label>Material / substrate (required)</label><input className="cl-in" value={f.material} onChange={set("material")} placeholder="e.g. 3M IJ180, uncoated #80" /></div>
+              <div><label>Printer</label><input className="cl-in" value={f.printer} onChange={set("printer")} placeholder="e.g. Roland VG-640" /></div>
               <div><label>Client</label><input className="cl-in" value={f.client} onChange={set("client")} /></div>
               <div><label>Ink set</label><input className="cl-in" value={f.ink_set} onChange={set("ink_set")} /></div>
               <div><label>Job name</label><input className="cl-in" value={f.job_name} onChange={set("job_name")} /></div>
-              <div><label>Job number</label><input className="cl-in" value={f.job_number} onChange={set("job_number")} /></div>
               <div><label>Target label (Pantone, optional)</label><input className="cl-in" value={f.target_pantone} onChange={set("target_pantone")} placeholder="e.g. PMS 185 C" /></div>
-              <div>
-                <label>Measurement condition</label>
-                <select className="cl-in" value={f.measurement_condition} onChange={set("measurement_condition")}>
-                  <option value="">(none)</option><option>M0</option><option>M1</option><option>M2</option>
-                </select>
-              </div>
               <div><label>Achieved ΔE</label><input className="cl-in" type="number" step="0.1" value={f.achieved_de} onChange={set("achieved_de")} /></div>
               <div className="full"><label>Note</label><input className="cl-in" value={f.note} onChange={set("note")} /></div>
             </div>

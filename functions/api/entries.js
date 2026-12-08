@@ -18,9 +18,9 @@ export async function onRequestGet(context) {
   if (client)   { sql += " AND client = ?";   args.push(client); }
   if (material) { sql += " AND material = ?"; args.push(material); }
   if (q) {
-    sql += " AND (job_name LIKE ? OR job_number LIKE ? OR client LIKE ? OR material LIKE ? OR note LIKE ?)";
+    sql += " AND (job_name LIKE ? OR client LIKE ? OR material LIKE ? OR note LIKE ?)";
     const like = `%${q}%`;
-    args.push(like, like, like, like, like);
+    args.push(like, like, like, like);
   }
   sql += " ORDER BY datetime(created) DESC LIMIT ?";
   args.push(limit);
@@ -42,8 +42,8 @@ export async function onRequestPost(context) {
     INSERT INTO entries
       (shop_id, created, job_name, job_number, client, material, ink_set,
        target_mode, target_pantone, target_cmyk, target_lab,
-       correction, achieved_de, operator, press, note, measurement_condition)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+       correction, achieved_de, operator, press, printer, note, measurement_condition)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).bind(
     shopId, created,
     e.job_name || null, e.job_number || null, e.client || null,
@@ -52,7 +52,7 @@ export async function onRequestPost(context) {
     e.target_cmyk || null, e.target_lab || null,
     e.correction || null,
     (e.achieved_de != null ? Number(e.achieved_de) : null),
-    e.operator || null, e.press || null, e.note || null,
+    e.operator || null, e.press || null, e.printer || null, e.note || null,
     e.measurement_condition || null
   ).run();
 

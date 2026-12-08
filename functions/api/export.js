@@ -9,9 +9,9 @@ export async function onRequestGet(context) {
   ).bind(shopId).all();
 
   const cols = [
-    "created", "job_name", "job_number", "client", "material", "ink_set",
+    "created", "job_name", "client", "material", "ink_set",
     "target_mode", "target_pantone", "target_cmyk", "target_lab",
-    "correction", "achieved_de", "operator", "press", "measurement_condition", "note"
+    "correction", "achieved_de", "operator", "press", "printer", "note"
   ];
 
   const esc = (v) => {

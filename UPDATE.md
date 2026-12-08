@@ -1,28 +1,37 @@
-# Color Log update — edit, delete, aligned buttons (v0.9.38)
+# Color Log update — slimmer log row + Printer field (v0.9.39)
 
-## Files to drop in (all full-file replacements except the new one)
-    functions/api/entries/[id].js   NEW — PUT (update) and DELETE routes
-    src/colorlogApi.js              replace — adds updateEntry / deleteEntry
-    src/ColorLog.jsx                replace — Edit panel, delete with confirm, actions column
-    src/SaveToLog.jsx               replace — form is now a centered popup, button lines up
-    src/App.jsx                     replace — Save to log + Copy in one aligned row; VERSION 0.9.38
+## Database change FIRST (one line, once)
+In the Cloudflare dashboard, open the `drawdown-colorlog` database, Console tab, run:
 
-Keep the folder name exactly `functions/api/entries/` with the file literally named
-`[id].js` (square brackets included — that is how Cloudflare Pages marks a dynamic route).
+    ALTER TABLE entries ADD COLUMN printer TEXT;
 
-## What changed
-- Each log row has an **Edit** link and an **✕**. Edit opens the entry in a form at the top
-  of the log; ✕ asks "Delete? yes / no" inline before removing it.
-- Edit only changes the fields you see. The color-derived fields (target Lab/CMYK) are left
-  as the tool recorded them, so recall keeps working.
-- On the correction screen, **Save to log** now sits to the left of **Copy for the job
-  ticket** in one row, and the save form opens as a popup instead of pushing the page down.
+Do this before pushing the code, since the new code writes to the printer column.
+(Job Number and Measurement Condition columns are left in the table unused, which is
+harmless. No need to drop them.)
+
+## Files to replace
+    functions/api/entries.js        saves the new printer field
+    functions/api/entries/[id].js   edit handles printer
+    functions/api/export.js         CSV: dropped job_number + measurement_condition, added printer
+    src/SaveToLog.jsx               save form: removed Job Number + Measurement Condition, added Printer
+    src/ColorLog.jsx                log row slimmed; Printer column added; Note only in Edit
+    src/App.jsx                     VERSION 0.9.39
+
+colorlogApi.js, recall.js, lib/, and the auth files did not change, so leave them as they are.
+
+## What changed in the log row
+- Removed from the row: Job Number, Measurement Condition, and Note.
+- Note is still saved and editable, just shown only in the Edit form, not the row.
+- Added a Printer column.
+Net result is a narrower table, so the Edit / ✕ controls stop forcing a horizontal scroll.
+
+Printer is remembered per device like Operator, so it prefills to whatever you last used.
 
 ## Deploy
     cd ~/drawdown
     git add .
-    git commit -m "Color Log: edit + delete, aligned buttons, v0.9.38"
+    git commit -m "Color Log: slim row, add Printer, v0.9.39"
     git push
 
-No database changes this time, so nothing to run in Cloudflare. The new PUT/DELETE routes
-use the D1 binding and secrets you already set. Footer should read v0.9.38 when it is live.
+Footer reads v0.9.39 when it is live. Existing entries show a blank Printer until you edit
+them, which is expected.
