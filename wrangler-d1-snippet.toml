@@ -1,0 +1,7 @@
+# Add this block to your existing Pages wrangler.toml.
+# The binding name "DB" is what the Functions read as env.DB.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "drawdown-colorlog"
+database_id = "PASTE_FROM_CREATE_OUTPUT"
