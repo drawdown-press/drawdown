@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import ColorLog from "./ColorLog.jsx";
-import SaveToLog from "./SaveToLog.jsx";
 
 /* ---------------- color math ---------------- */
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -198,16 +196,15 @@ function solveCorrection(current, targetLab, gain, paper, lut, matLab, measuredL
 }
 
 /* ---------------- UI ---------------- */
-const TIER = "pro"; // "free" | "pro" | "shop" — set by the license key
+const TIER = "free"; // "free" | "pro" | "shop" — set by the license key
 const SHOP_NAME = ""; // shop-license name; shown on the badge and job tickets when TIER is "shop"
 const isPro = TIER === "pro" || TIER === "shop"; // Pro features unlock for both paid tiers
-const VERSION = "0.9.39"; // bumped with every release; shown in the footer
+const VERSION = "0.9.37"; // bumped with every release; shown in the footer
 // Kit (ConvertKit) embed — their JS loader renders the form into #kit-form-mount.
 const KIT_FORM_UID = "bc034e2617";
 const KIT_FORM_SRC = `https://drawdown-press.kit.com/${KIT_FORM_UID}/index.js`;
-const CONTACT = "hello@drawdown.press"; // used by the footer pitch, About page, and card buy link
+const CONTACT = "hello@drawdown.press"; // used by the footer pitch and About page
 const PRO_URL = ""; // paste your checkout page URL here when it exists; empty scrolls to the pitch
-const CARD_URL = "/cards.html"; // the on-site product page with both single and 3-pack Buy options
 
 const PROFILES = [
   { id: "gracol-c", name: "GRACoL 2013 — Coated", gain: 0.14, tac: 320 },
@@ -368,16 +365,6 @@ function About() {
         correction on your clipboard for the job jacket.
       </p>
 
-      <h3 className="abouth">The Gray Balance Card</h3>
-      <p className="aboutp">
-        There's a printed companion to the app: a pocket card, color-managed on press, that lives by
-        the machine. One side carries a neutral step wedge and the CMYK gray-balance builds — hold it
-        against a proof and your eye catches a cast faster than any number. The other side is the ΔE
-        tolerance ladder and the total-ink limits for each profile, so the thresholds are in your hand
-        when the app isn't. It's the physical version of what Drawdown does on screen. There's a link
-        to order one at the bottom of the page.
-      </p>
-
       <h3 className="abouth">Why "Drawdown"?</h3>
       <p className="aboutp">
         A drawdown is the oldest color-proofing trick in the shop. You drop a bead of ink on your
@@ -407,8 +394,7 @@ function About() {
       </p>
       <p className="aboutp">
         Pro is coming. If you want in on early access, or just want to know when it lands, drop a
-        note. The printed Gray Balance Card is sold separately, on its own or as a 3-pack, whether
-        or not you subscribe. Questions, gripes, early access:{" "}
+        note. Questions, gripes, early access:{" "}
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
     </div>
@@ -738,11 +724,6 @@ export default function Drawdown() {
               <button className="navlink" onClick={() => setPage(page === "about" ? "app" : "about")}>
                 {page === "about" ? "Back to the tool" : "How to use"}
               </button>
-              {isPro && (
-                <button className="navlink" onClick={() => setPage(page === "log" ? "app" : "log")}>
-                  {page === "log" ? "Back to the tool" : "Color Log"}
-                </button>
-              )}
               {isPro ? (
                 <select
                   className="profsel" value={profileId} aria-label="Press profile"
@@ -770,8 +751,6 @@ export default function Drawdown() {
 
         {page === "about" ? (
           <About />
-        ) : page === "log" ? (
-          <ColorLog />
         ) : (
           <>
         <div className="firsttime">
@@ -1005,30 +984,13 @@ export default function Drawdown() {
               limit. Expect drying and setoff trouble; bring the total down before running it.</span>
             </div>
           )}
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 16 }}>
-            {isPro && (
-              <SaveToLog
-                reading={{
-                  target_mode: targetMode,
-                  target_cmyk: targetMode === "cmyk" ? targetCmyk.join(",") : null,
-                  target_lab: out.tLab.map((n) => n.toFixed(2)).join(","),
-                  correction: CHANNELS.map((c, i) => {
-                    const v = out.rec[i];
-                    const s = Math.abs(v) < 0.05 ? "0" : v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1);
-                    return `${c.key}${s}`;
-                  }).join(", "),
-                  achieved_de: out.dE.toFixed(2),
-                  press_suggest: isPro ? activeProfile.name : `generic ${stock}`,
-                  material_suggest: (MATERIALS.find((m) => material.join() === m.lab.join()) || {}).name || "",
-                }}
-              />
-            )}
+          <div>
             {isPro ? (
-              <button className="ticketbtn" style={{ marginTop: 0 }} onClick={copyTicket} disabled={noMove}>
+              <button className="ticketbtn" onClick={copyTicket} disabled={noMove}>
                 {copied ? "Copied to clipboard" : "Copy for the job ticket"}
               </button>
             ) : (
-              <button className="ticketbtn" style={{ marginTop: 0 }} disabled>Copy for the job ticket · Pro</button>
+              <button className="ticketbtn" disabled>Copy for the job ticket · Pro</button>
             )}
           </div>
         </section>
@@ -1053,14 +1015,6 @@ export default function Drawdown() {
             </>
           )}
           <div className="ver mono">Drawdown v{VERSION} · actively improving</div>
-          <div className="cardline">
-            Printed Gray Balance Card — a pocket reference for the press.{" "}
-            {CARD_URL ? (
-              <a href={CARD_URL}>Order cards</a>
-            ) : (
-              <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Gray Balance Card order")}&body=${encodeURIComponent("I'd like to order the Drawdown Gray Balance Card.\n\nQuantity:\nName:\nShipping address:\n\n(I'll reply with payment details.)")}`}>Buy now</a>
-            )}
-          </div>
           <div className="cardline">
             Want the free one-page color-matching reference and a note when Pro lands?{" "}
             <a href="#" onClick={(e) => { e.preventDefault(); setPage("about"); setTimeout(() => document.querySelector(".capturebox")?.scrollIntoView({ behavior: "smooth" }), 50); }}>
