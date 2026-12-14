@@ -13,8 +13,9 @@ function when(iso) {
   return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-// Fields the edit form can change. Note lives here only (kept out of the table row).
-// Color-derived fields (target_lab/cmyk/mode) are left untouched so recall stays consistent.
+// Fields the edit form can change. Note, Press, and Achieved ΔE live here only
+// (kept out of the table row). Color-derived fields (target_lab/cmyk/mode) are
+// left untouched so recall stays consistent.
 const EDIT_FIELDS = [
   ["client", "Client"], ["material", "Material (required)"], ["operator", "Operator"],
   ["press", "Press"], ["printer", "Printer"], ["job_name", "Job name"],
@@ -143,7 +144,7 @@ export default function ColorLog() {
           onChange={(e) => setFilters({ ...filters, client: e.target.value })} />
         <input className="numin clwide" placeholder="Material" value={filters.material}
           onChange={(e) => setFilters({ ...filters, material: e.target.value })} />
-        <input className="numin clwide" placeholder="Search job / note" value={filters.q}
+        <input className="numin clwide" placeholder="Search job / target / op / note" value={filters.q}
           onChange={(e) => setFilters({ ...filters, q: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && applyFilters()} />
         <button className="ticketbtn" style={{ marginTop: 0 }} onClick={applyFilters}>Filter</button>
@@ -154,22 +155,20 @@ export default function ColorLog() {
         <table className="cltable">
           <thead>
             <tr>
-              <th>Date</th><th>Job</th><th>Client</th><th>Material</th><th>Target</th>
-              <th>Correction</th><th>ΔE</th><th>Op</th><th>Press</th><th>Printer</th><th></th>
+              <th>Date</th><th>Client</th><th>Job</th><th>Material</th><th>Target</th>
+              <th>Correction</th><th>Op</th><th>Printer</th><th></th>
             </tr>
           </thead>
           <tbody>
             {entries.map((r) => (
               <tr key={r.id}>
                 <td>{when(r.created)}</td>
-                <td>{r.job_name}</td>
                 <td>{r.client}</td>
+                <td>{r.job_name}</td>
                 <td>{r.material}</td>
                 <td>{targetText(r)}</td>
                 <td className="mono">{r.correction}</td>
-                <td className="mono">{r.achieved_de != null ? Number(r.achieved_de).toFixed(1) : ""}</td>
                 <td>{r.operator}</td>
-                <td>{r.press}</td>
                 <td>{r.printer}</td>
                 <td className="clactions">
                   {confirmId === r.id ? (
@@ -187,7 +186,7 @@ export default function ColorLog() {
               </tr>
             ))}
             {!entries.length && !loading && (
-              <tr><td colSpan={11} style={{ color: "#777", padding: "14px 8px" }}>No entries yet.</td></tr>
+              <tr><td colSpan={9} style={{ color: "#777", padding: "14px 8px" }}>No entries yet.</td></tr>
             )}
           </tbody>
         </table>

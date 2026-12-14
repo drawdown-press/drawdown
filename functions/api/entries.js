@@ -18,9 +18,10 @@ export async function onRequestGet(context) {
   if (client)   { sql += " AND client = ?";   args.push(client); }
   if (material) { sql += " AND material = ?"; args.push(material); }
   if (q) {
-    sql += " AND (job_name LIKE ? OR client LIKE ? OR material LIKE ? OR note LIKE ?)";
+    sql += " AND (job_name LIKE ? OR client LIKE ? OR material LIKE ? OR note LIKE ?"
+         + " OR target_pantone LIKE ? OR target_cmyk LIKE ? OR target_lab LIKE ? OR operator LIKE ?)";
     const like = `%${q}%`;
-    args.push(like, like, like, like);
+    args.push(like, like, like, like, like, like, like, like);
   }
   sql += " ORDER BY datetime(created) DESC LIMIT ?";
   args.push(limit);
