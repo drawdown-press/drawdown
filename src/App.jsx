@@ -201,7 +201,7 @@ function solveCorrection(current, targetLab, gain, paper, lut, matLab, measuredL
 const TIER = "pro"; // "free" | "pro" | "shop" — set by the license key
 const SHOP_NAME = ""; // shop-license name; shown on the badge and job tickets when TIER is "shop"
 const isPro = TIER === "pro" || TIER === "shop"; // Pro features unlock for both paid tiers
-const VERSION = "0.9.40"; // bumped with every release; shown in the footer
+const VERSION = "0.9.41"; // bumped with every release; shown in the footer
 // Kit (ConvertKit) embed — their JS loader renders the form into #kit-form-mount.
 const KIT_FORM_UID = "bc034e2617";
 const KIT_FORM_SRC = `https://drawdown-press.kit.com/${KIT_FORM_UID}/index.js`;
@@ -579,6 +579,8 @@ export default function Drawdown() {
         .tierbadge.shop { background: #0A72B5; color: #fff; border-color: #0A72B5; }
         .prolink { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 12.5px; background: none; border: 0; padding: 3px 2px; cursor: pointer; color: #000; text-decoration: underline; text-underline-offset: 3px; }
         .navlink { font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 12.5px; background: none; border: 0; padding: 3px 2px; cursor: pointer; color: #555; text-decoration: underline; text-underline-offset: 3px; }
+        .navbtn { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 12.5px; padding: 4px 11px; border-radius: 3px; border: 1.5px solid #000; background: #fff; color: #000; cursor: pointer; white-space: nowrap; }
+        .navbtn:hover { background: #000; color: #fff; }
         .about { margin-top: 8px; }
         .abouthead { font-weight: 800; font-size: 22px; margin: 24px 0 8px; }
         .abouth { font-weight: 800; font-size: 16px; margin: 22px 0 6px; }
@@ -727,7 +729,7 @@ export default function Drawdown() {
                 {page === "about" ? "Back to the tool" : "How to use"}
               </button>
               {isPro && (
-                <button className="navlink" onClick={() => setPage(page === "log" ? "app" : "log")}>
+                <button className="navbtn" onClick={() => setPage(page === "log" ? "app" : "log")}>
                   {page === "log" ? "Back to the tool" : "Color Log"}
                 </button>
               )}
@@ -1000,11 +1002,7 @@ export default function Drawdown() {
                   target_mode: targetMode,
                   target_cmyk: targetMode === "cmyk" ? targetCmyk.join(",") : null,
                   target_lab: out.tLab.map((n) => n.toFixed(2)).join(","),
-                  correction: CHANNELS.map((c, i) => {
-                    const v = out.rec[i];
-                    const s = Math.abs(v) < 0.05 ? "0" : v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1);
-                    return `${c.key}${s}`;
-                  }).join(", "),
+                  correction: out.applied.map((v) => v.toFixed(1)).join("/"),
                   achieved_de: out.dE.toFixed(2),
                   press_suggest: isPro ? activeProfile.name : `generic ${stock}`,
                   material_suggest: (MATERIALS.find((m) => material.join() === m.lab.join()) || {}).name || "",
