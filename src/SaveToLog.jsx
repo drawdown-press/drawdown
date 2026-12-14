@@ -4,6 +4,7 @@ import { saveEntry } from "./colorlogApi.js";
 const ls = (k, d = "") => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 
 // Save-to-log trigger button + centered popup form for the correction screen.
+// reading.correction now carries the final CMYK build, not the moves.
 export default function SaveToLog({ reading }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -72,7 +73,7 @@ export default function SaveToLog({ reading }) {
             <div className="cl-auto">
               Target Lab {reading.target_lab}
               {reading.target_cmyk ? ` · CMYK ${reading.target_cmyk}` : ""}<br />
-              Correction {reading.correction}
+              Final CMYK {reading.correction}
             </div>
 
             <div className="cl-form">

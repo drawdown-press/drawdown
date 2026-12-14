@@ -14,13 +14,13 @@ function when(iso) {
 }
 
 // Fields the edit form can change. Note, Press, and Achieved ΔE live here only
-// (kept out of the table row). Color-derived fields (target_lab/cmyk/mode) are
-// left untouched so recall stays consistent.
+// (kept out of the table row). "correction" now holds the final CMYK build, not
+// the moves. target_lab/cmyk/mode are left untouched so recall stays consistent.
 const EDIT_FIELDS = [
   ["client", "Client"], ["material", "Material (required)"], ["operator", "Operator"],
   ["press", "Press"], ["printer", "Printer"], ["job_name", "Job name"],
   ["ink_set", "Ink set"], ["target_pantone", "Target label"],
-  ["achieved_de", "Achieved ΔE"], ["correction", "Correction"], ["note", "Note"],
+  ["achieved_de", "Achieved ΔE"], ["correction", "Final CMYK"], ["note", "Note"],
 ];
 
 export default function ColorLog() {
@@ -156,7 +156,7 @@ export default function ColorLog() {
           <thead>
             <tr>
               <th>Date</th><th>Client</th><th>Job</th><th>Material</th><th>Target</th>
-              <th>Correction</th><th>Op</th><th>Printer</th><th></th>
+              <th>Final CMYK</th><th>Op</th><th>Printer</th><th></th>
             </tr>
           </thead>
           <tbody>
